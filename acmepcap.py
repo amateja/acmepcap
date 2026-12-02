@@ -17,8 +17,6 @@ import sys
 import typing
 import zoneinfo
 
-from typing_extensions import Self
-
 if typing.TYPE_CHECKING:
     import types
 
@@ -102,6 +100,8 @@ NON_SIP = 1
 OVERSIZED = 2
 # types
 OutputFile = typing.Union[typing.BinaryIO, gzip.GzipFile]
+# Keep __enter__ subclass-aware without importing Self, added in Python 3.11.
+_PacketCaptureT = typing.TypeVar('_PacketCaptureT', bound='PacketCapture')
 
 
 def configure() -> argparse.Namespace:
@@ -208,7 +208,7 @@ class PacketCapture:
         self.compressed = compressed
         self._output: OutputFile | None = None
 
-    def __enter__(self) -> Self:
+    def __enter__(self: _PacketCaptureT) -> _PacketCaptureT:
         """Open the output file and write the PCAP file header."""
         if self.compressed:
             self._output = gzip.open(self.path, 'wb')

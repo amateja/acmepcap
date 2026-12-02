@@ -73,6 +73,8 @@ line-length = 79
 target-version = 'py39'
 
 [tool.ruff.lint]
+# Keep the single-file CLI free of runtime typing backports.
+typing-extensions = false
 select = ['ALL']
 ignore = [
     # D203 conflicts with D211, and D213 conflicts with D212.

@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed CLI startup after a clean install by removing the undeclared
+  `typing_extensions` import.
+
 ## [0.4.0] - 2026-06-11
 
 ### Added

@@ -20,6 +20,14 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
+      - name: Smoke-test the CLI without test dependencies
+        if: matrix.python-version == '3.9' || matrix.python-version == '3.x'
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv acmepcap-smoke
+          ./acmepcap-smoke/bin/python -m pip --isolated install "$GITHUB_WORKSPACE"
+          ./acmepcap-smoke/bin/acmepcap --help
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
