@@ -3,6 +3,7 @@
 import argparse
 import gzip
 import io
+import os
 import pathlib
 import sys
 import tempfile
@@ -52,6 +53,73 @@ class TestArgs(unittest.TestCase):
         with patch.object(sys, 'argv', args):
             settings = acmepcap.configure()
         self.assertTrue(settings.summary)
+
+    def test_rejects_input_as_output_with_or_without_compression(self) -> None:
+        """Stop before opening the input as a plain or compressed output."""
+        self.input_path.write_bytes(b'original log')
+        args = [
+            'prog', '-f', str(self.input_path), '-o', str(self.input_path)
+        ]
+        for options in ([], ['--compress']):
+            with self.subTest(options=options):
+                stderr = io.StringIO()
+                with patch.object(sys, 'argv', args + options), \
+                        patch.object(sys, 'stderr', stderr), \
+                        self.assertRaises(SystemExit) as error:
+                    acmepcap.main()
+
+                self.assertEqual(error.exception.code, 2)
+                self.assertIn('input and output refer to the same file',
+                              stderr.getvalue())
+                self.assertEqual(self.input_path.read_bytes(), b'original log')
+
+    def test_rejects_output_hard_link_to_input(self) -> None:
+        """Compare file identity even when both path names differ."""
+        self.input_path.write_bytes(b'original log')
+        os.link(self.input_path, self.output_path)
+        args = [
+            'prog', '-f', str(self.input_path), '-o', str(self.output_path)
+        ]
+        stderr = io.StringIO()
+        with patch.object(sys, 'argv', args), \
+                patch.object(sys, 'stderr', stderr), \
+                self.assertRaises(SystemExit) as error:
+            acmepcap.main()
+
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn('input and output refer to the same file',
+                      stderr.getvalue())
+        self.assertEqual(self.input_path.read_bytes(), b'original log')
+
+    def test_reports_file_comparison_error(self) -> None:
+        """Stop without writing if file identity cannot be checked."""
+        self.output_path.write_bytes(b'existing capture')
+        args = [
+            'prog', '-f', str(self.input_path), '-o', str(self.output_path)
+        ]
+        stderr = io.StringIO()
+        with patch.object(sys, 'argv', args), \
+                patch.object(sys, 'stderr', stderr), \
+                patch.object(pathlib.Path, 'samefile',
+                             side_effect=PermissionError), \
+                self.assertRaises(SystemExit) as error:
+            acmepcap.main()
+
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn('cannot compare input and output files',
+                      stderr.getvalue())
+        self.assertEqual(self.output_path.read_bytes(), b'existing capture')
+
+    def test_can_overwrite_distinct_existing_output(self) -> None:
+        """Continue to replace an existing capture that is not the input."""
+        self.output_path.write_bytes(b'existing capture')
+        args = [
+            'prog', '-f', str(self.input_path), '-o', str(self.output_path)
+        ]
+        with patch.object(sys, 'argv', args):
+            acmepcap.main()
+
+        self.assertEqual(self.output_path.stat().st_size, 24)
 
 
 class TestFileArguments(unittest.TestCase):

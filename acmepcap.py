@@ -141,7 +141,19 @@ def configure() -> argparse.Namespace:
         action='store_true',
         help='print conversion summary to stderr'
     )
-    return parser.parse_args()
+    settings = parser.parse_args()
+    source: pathlib.Path = settings.file
+    destination: pathlib.Path = settings.output
+
+    # Distinct path names can still refer to the same file through a hard link.
+    # A new output has no file identity to compare yet.
+    try:
+        if destination.exists() and source.samefile(destination):
+            parser.error('input and output refer to the same file')
+    except OSError as exc:
+        parser.error(f'cannot compare input and output files: {exc}')
+
+    return settings
 
 
 def input_path(string: str) -> pathlib.Path:
@@ -163,8 +175,8 @@ def input_path(string: str) -> pathlib.Path:
 def output_path(string: str) -> pathlib.Path:
     """Validate a writable non-symlink output path.
 
-    Output symlinks are rejected so conversion cannot overwrite or truncate a
-    different file than the path provided on the command line.
+    Reject a symbolic link as the output path's final component so the writer
+    does not intentionally follow it to another file.
     """
     path = pathlib.Path(string).absolute()
 

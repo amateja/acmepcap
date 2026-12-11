@@ -6,6 +6,9 @@
 
 - Fixed CLI startup after a clean install by removing the undeclared
   `typing_extensions` import.
+- Prevented accidental input log overwrites by rejecting output paths that
+  refer to the same file, including hard links, before opening plain or gzip
+  output.
 
 ## [0.4.0] - 2026-06-11
 
