@@ -88,6 +88,12 @@ ignore = [
     # Final trailing commas are intentionally avoided in this project.
     'COM812',
 
+    # Keep the copyright notice in LICENSE, not in every Python file.
+    'CPY001',
+
+    # Keep the full datetime module name instead of requiring an alias.
+    'ICN001',
+
     # The test suite intentionally uses unittest, not pytest.
     'PT',
 
