@@ -1,10 +1,12 @@
 """Test command-line parsing, path validation, and main conversion flow."""
 
 import argparse
+import datetime
 import gzip
 import io
 import os
 import pathlib
+import struct
 import sys
 import tempfile
 import unittest
@@ -324,6 +326,55 @@ class TestMain(unittest.TestCase):
             '  skipped incomplete records: 0\n'
             '  skipped oversized records: 0\n'
         )
+
+    def test_summary_reports_timestamps_outside_pcap_range(self) -> None:
+        """Skip out-of-range times and write the valid PCAP boundary values."""
+        utc = datetime.timezone.utc
+        cases = (
+            (
+                b'Dec 31 23:59:59.999',
+                b'Jan 01 00:00:00.000',
+                datetime.datetime(1970, 1, 1, tzinfo=utc),
+                (0, 0)
+            ),
+            (
+                b'Feb 07 06:28:15.999',
+                b'Feb 07 06:28:16.000',
+                datetime.datetime(2106, 2, 7, 6, 28, 16, tzinfo=utc),
+                (0xFFFFFFFF, 999_000)
+            )
+        )
+        record_suffix = (
+            b' On [0:0]192.0.2.1:5060 sent to 192.0.2.2:5060\n'
+            b'spam\n'
+            b'----------------------------------------\n'
+        )
+        for first, last, reference, expected in cases:
+            with self.subTest(reference=reference):
+                settings = self.configure(
+                    first + record_suffix + last + record_suffix,
+                    summary=True
+                )
+                stderr = io.StringIO()
+
+                with patch('acmepcap.configure', return_value=settings), \
+                        patch.object(acmepcap.SipMsgLogFile,
+                                     '_mtime_reference',
+                                     return_value=reference), \
+                        patch('sys.stderr', stderr):
+                    acmepcap.main()
+
+                capture = self.output_path.read_bytes()
+                self.assertEqual(len(capture), 73)
+                self.assertEqual(
+                    struct.unpack_from(f'{acmepcap.ENDIANNESS}II',
+                                       capture, 24),
+                    expected
+                )
+                summary = stderr.getvalue()
+                self.assertIn('  converted records: 1\n', summary)
+                self.assertIn('  skipped records: 1\n', summary)
+                self.assertIn('  skipped timestamp records: 1\n', summary)
 
     def test_summary_reports_oversized_records(self) -> None:
         """Report oversized records in summary output."""

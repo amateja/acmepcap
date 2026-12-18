@@ -9,6 +9,7 @@ import datetime
 import functools
 import gzip
 import ipaddress
+import math
 import os.path
 import pathlib
 import re
@@ -50,6 +51,8 @@ IPV4_HEADER_LENGTH = 20
 IPV6_HEADER_LENGTH = 40
 # https://datatracker.ietf.org/doc/draft-ietf-opsawg-pcaplinktype/
 LINKTYPE_RAW = 101
+# Classic PCAP stores whole seconds since the Unix epoch as an unsigned uint32.
+MAX_PCAP_TIMESTAMP_SECONDS = 0xFFFFFFFF
 # Large enough for the largest normal IPv6 packet: 40-byte IPv6 header plus
 # the maximum 16-bit IPv6 Payload Length.
 SNAP_LEN = 65575
@@ -824,8 +827,14 @@ class SipMsgLogFile:
         """
         completed = record.to_record()
         if completed is not None:
+            # Floor so a fraction of a second before the epoch stays negative.
+            seconds = math.floor(completed.timestamp.timestamp())
+            if not 0 <= seconds <= MAX_PCAP_TIMESTAMP_SECONDS:
+                self.skipped_timestamp += 1
+                record.reset()
+                return None
+
             header = completed.header
-            seconds = int(completed.timestamp.timestamp())
             udp = UDP(
                 header.source_port,
                 header.destination_port,

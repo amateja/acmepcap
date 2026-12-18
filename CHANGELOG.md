@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Skip SIP records with timestamps outside the classic PCAP range instead of
+  aborting conversion. `--summary` counts them under `skipped timestamp records`.
+
 ## [0.4.1] - 2026-12-11
 
 ### Fixed
