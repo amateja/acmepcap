@@ -9,7 +9,7 @@ authors = [
   {name='Andrzej Mateja', email='mateja.and@gmail.com'}
 ]
 description = 'Acme Packet sipmsg.log to packet capture converter.'
-readme = 'README.rst'
+readme = 'README.md'
 license = 'MIT'
 license-files = ['LICENSE']
 keywords = ['Acme', 'AcmePacket', 'SBC', 'sipmsg']
