@@ -7,13 +7,12 @@ permissions:
 
 jobs:
   test:
-    # setup-python provides Python 3.9 for Ubuntu 24.04, not Ubuntu 26.04.
-    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.x']
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15', '3.x']
 
     steps:
       - uses: actions/checkout@v7
@@ -28,7 +27,7 @@ jobs:
           cache: pip
 
       - name: Smoke-test the CLI without test dependencies
-        if: matrix.python-version == '3.9' || matrix.python-version == '3.x'
+        if: matrix.python-version == '3.x'
         working-directory: ${{ runner.temp }}
         run: |
           python -m venv acmepcap-smoke
@@ -45,7 +44,7 @@ jobs:
         run: python -m ruff check .
 
       - name: Type-check with mypy
-        if: matrix.python-version == '3.9'
+        if: matrix.python-version == '3.x'
         run: python -m mypy
 
       - name: Run tests

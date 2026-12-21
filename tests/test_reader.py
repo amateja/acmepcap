@@ -9,11 +9,10 @@ import tempfile
 import time
 import types
 import unittest
+from datetime import UTC
 from unittest.mock import patch
 
 import acmepcap
-
-UTC = datetime.timezone.utc
 
 
 def stats(date: datetime.datetime | None = None) -> types.SimpleNamespace:

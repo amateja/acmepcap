@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Add Python 3.15 as an explicit version in the CI test matrix.
+
+### Removed
+
+- Drop support for Python 3.9 and 3.10.
+
 ## [0.4.2] - 2026-12-21
 
 ### Changed

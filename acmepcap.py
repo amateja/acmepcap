@@ -62,7 +62,7 @@ MAX_IPV4_UDP_PAYLOAD = 65507
 # Maximum SIP payload this tool can place in one normal UDP/IPv6 packet:
 # IPv6 Payload Length 65535 - UDP header 8.
 MAX_IPV6_UDP_PAYLOAD = 65527
-UTC = datetime.timezone.utc
+UTC = datetime.UTC
 # Month abbreviation to number mapping. Used instead of datetime.strptime
 # for performance in tight parsing loops and because of sensitivity to locale
 # differences.
@@ -102,9 +102,7 @@ ACCEPTED = 0
 NON_SIP = 1
 OVERSIZED = 2
 # types
-OutputFile = typing.Union[typing.BinaryIO, gzip.GzipFile]
-# Keep __enter__ subclass-aware without importing Self, added in Python 3.11.
-_PacketCaptureT = typing.TypeVar('_PacketCaptureT', bound='PacketCapture')
+OutputFile = typing.BinaryIO | gzip.GzipFile
 
 
 def configure() -> argparse.Namespace:
@@ -223,7 +221,7 @@ class PacketCapture:
         self.compressed = compressed
         self._output: OutputFile | None = None
 
-    def __enter__(self: _PacketCaptureT) -> _PacketCaptureT:
+    def __enter__(self) -> typing.Self:
         """Open the output file and write the PCAP file header."""
         if self.compressed:
             self._output = gzip.open(self.path, 'wb')

@@ -329,18 +329,17 @@ class TestMain(unittest.TestCase):
 
     def test_summary_reports_timestamps_outside_pcap_range(self) -> None:
         """Skip out-of-range times and write the valid PCAP boundary values."""
-        utc = datetime.timezone.utc
         cases = (
             (
                 b'Dec 31 23:59:59.999',
                 b'Jan 01 00:00:00.000',
-                datetime.datetime(1970, 1, 1, tzinfo=utc),
+                datetime.datetime(1970, 1, 1, tzinfo=datetime.UTC),
                 (0, 0)
             ),
             (
                 b'Feb 07 06:28:15.999',
                 b'Feb 07 06:28:16.000',
-                datetime.datetime(2106, 2, 7, 6, 28, 16, tzinfo=utc),
+                datetime.datetime(2106, 2, 7, 6, 28, 16, tzinfo=datetime.UTC),
                 (0xFFFFFFFF, 999_000)
             )
         )
