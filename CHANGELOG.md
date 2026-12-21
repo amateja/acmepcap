@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-21
+
+### Changed
+
+- Replace the reStructuredText README with a single Markdown README.
+
 ### Fixed
 
 - Skip SIP records with timestamps outside the classic PCAP range instead of
